@@ -26,11 +26,20 @@
 FROM --platform=$BUILDPLATFORM maven:3.9-eclipse-temurin-17 AS build
 
 # The fw-agent SDK lives in the facetwork repo; build + install it to the local
-# Maven repo so this module can depend on afl:fw-agent. Pin a ref with
-# --build-arg FW_AGENT_REF=<branch|tag|sha> (default main).
+# Maven repo so this module can depend on afl:fw-agent. Pin a branch/tag with
+# --build-arg FW_AGENT_REF (default main) and an exact commit with FW_AGENT_SHA.
+# ⚠️ Without FW_AGENT_SHA this layer is CACHED: a rebuild reuses the SDK the
+# first build cloned, whatever main says now. `fw fleet agent-image` always
+# passes the commit, which is also what makes the cache key change.
 ARG FW_AGENT_REF=main
+ARG FW_AGENT_SHA=
 RUN git clone --depth 1 --branch "${FW_AGENT_REF}" \
         https://github.com/rlemke/facetwork.git /tmp/facetwork \
+    && if [ -n "${FW_AGENT_SHA}" ]; then \
+           git -C /tmp/facetwork fetch --depth 1 origin "${FW_AGENT_SHA}" \
+           && git -C /tmp/facetwork checkout -q "${FW_AGENT_SHA}"; \
+       fi \
+    && echo "fw-agent SDK at $(git -C /tmp/facetwork rev-parse HEAD)" \
     && mvn -q -f /tmp/facetwork/agents/java/fw-agent/pom.xml -DskipTests install \
     && rm -rf /tmp/facetwork/.git
 
