@@ -283,7 +283,33 @@ _ABOUT = (
 )
 
 
-def render_atlas(layer_path: str, rankings: list, title: str) -> dict:
+def _not_covered_html(not_covered: list | None) -> str:
+    """Notes for places deliberately left OUT of this atlas's region list.
+
+    A region that was attempted and failed already shows as an "excluded"
+    row; one that was never attempted leaves no trace at all, so a reader
+    cannot tell "not analysed here" from "forgotten". Each entry is
+    ``{"region", "note", "link", "link_text"}``; ``link`` (optional) must be a relative
+    path or an http(s) URL, anything else is dropped rather than rendered.
+    """
+    out = []
+    for item in not_covered or []:
+        if not isinstance(item, dict) or not item.get("region"):
+            continue
+        text = f"<b>{escape(str(item['region']))}:</b> {escape(str(item.get('note') or 'not in this atlas.'))}"
+        link = str(item.get("link") or "")
+        relative = ":" not in link.split("/", 1)[0] and not link.startswith("//")
+        if link and (relative or link.startswith(("https://", "http://"))):
+            label = escape(str(item.get("link_text") or item["region"]))
+            text += f' <a href="{escape(link, quote=True)}">{label}</a>.'
+        out.append(
+            '<div style="margin-top:6px;padding:6px 8px;background:#eef4ff;'
+            f'border:1px solid #c7d7f5;border-radius:4px">{text}</div>'
+        )
+    return "\n".join(out)
+
+
+def render_atlas(layer_path: str, rankings: list, title: str, not_covered: list | None = None) -> dict:
     fc = _read_json(layer_path)
     fc_js = json.dumps(fc, separators=(",", ":"))
     rank_js = json.dumps(rankings or [])
@@ -325,6 +351,7 @@ def render_atlas(layer_path: str, rankings: list, title: str) -> dict:
 <div id="map"></div>
 <div id="ctl" class="panel"><h3>{escape(title)}</h3>
 <div style="color:#555">City readiness 0&ndash;100 (green = ready). Click a city for its category breakdown.</div>
+{_not_covered_html(not_covered)}
 <table><tr><th class="r">#</th><th>Region</th><th class="r">Score</th><th>Best city</th></tr>{rows}</table>
 <button id="infobtn" class="infobtn">&#8505;&#65039; About this data</button></div>
 <div id="infomodal" class="modal"><div class="modalcard"><button id="infoclose" class="modalclose">&times;</button><h2 style="font-size:16px;margin:0 0 8px">About this data</h2><div>{_ABOUT}</div></div></div>

@@ -44,7 +44,8 @@ def _h_region_readiness(p: dict) -> dict:
 
 def _h_render_atlas(p: dict) -> dict:
     return ops.render_atlas(p["layer_path"], p.get("rankings") or [],
-                            p.get("title") or "Emergency-access atlas")
+                            p.get("title") or "Emergency-access atlas",
+                            p.get("not_covered") or [])
 
 
 _DISPATCH: dict[str, callable] = {

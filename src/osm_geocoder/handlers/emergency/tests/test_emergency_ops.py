@@ -212,6 +212,39 @@ def test_render_atlas_smoke(monkeypatch, tmp_path, read_json):
     assert "thinly mapped" in html  # shelter honesty disclosure present
 
 
+
+def test_render_atlas_not_covered_note(monkeypatch, tmp_path, read_json):
+    """A place left out of the region list on purpose is SAID on the page
+    (a failed region gets an "excluded" row; an omitted one left no trace)."""
+    monkeypatch.setattr(ops, "resolve_output_dir", lambda c: str(tmp_path / c))
+    read_json["layer"] = _fc([_pt(4.9, 52.4, name="Amsterdam", region="NL",
+                                  population=821752, score=77.5, breakdown="{}")])
+    ops.render_atlas("layer", [{"rank": 1, "region": "NL", "score": 77.5,
+                                "best_city": "Amsterdam"}], "Test atlas",
+                     [{"region": "United States", "note": "has its own atlas:",
+                       "link": "../../us/emergency-atlas/index.html",
+                       "link_text": "US atlas"}])
+    html = (tmp_path / "emergency" / "atlas" / "index.html").read_text()
+    assert "<b>United States:</b> has its own atlas:" in html
+    assert '<a href="../../us/emergency-atlas/index.html">US atlas</a>' in html
+
+
+@pytest.mark.parametrize("link", ["javascript:alert(1)", "//elsewhere.example/x", "data:text/html,x"])
+def test_render_atlas_not_covered_rejects_unsafe_link(monkeypatch, tmp_path, read_json, link):
+    monkeypatch.setattr(ops, "resolve_output_dir", lambda c: str(tmp_path / c))
+    read_json["layer"] = _fc([])
+    ops.render_atlas("layer", [], "T", [{"region": "<X>", "link": link}])
+    html = (tmp_path / "emergency" / "atlas" / "index.html").read_text()
+    assert "<b>&lt;X&gt;:</b> not in this atlas." in html   # note kept, escaped
+    assert link not in html                                  # link dropped
+
+
+def test_render_atlas_without_not_covered_has_no_note(monkeypatch, tmp_path, read_json):
+    monkeypatch.setattr(ops, "resolve_output_dir", lambda c: str(tmp_path / c))
+    read_json["layer"] = _fc([])
+    ops.render_atlas("layer", [], "T")
+    assert "#eef4ff" not in (tmp_path / "emergency" / "atlas" / "index.html").read_text()
+
 def test_category_metrics_script_unroutable_sentinel():
     """ApproxRoute's -1.0 unroutable sentinel is excluded from nearest/median
     and flagged as network_unroutable when NO pair routed (Haiti case)."""

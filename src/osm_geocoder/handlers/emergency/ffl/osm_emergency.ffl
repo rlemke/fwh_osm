@@ -148,8 +148,11 @@ result['region_count'] = len(rows)
 
     /** Render the atlas: merged city layer -> MapLibre HTML (points colored
       * by readiness, popup shows the full per-category breakdown) with the
-      * region rankings table and the methodology/About disclosure. */
-    event facet RenderAtlas(layer_path: String, rankings: Json, title: String = "Emergency-access atlas") => (html_path: String) with Effect(kind = "pure") with Cost(tier = "moderate")
+      * region rankings table and the methodology/About disclosure.
+      * `not_covered` lists places deliberately left OUT of the region list,
+      * each `{"region", "note", "link", "link_text"}`: a failed region already
+      * shows as an "excluded" row, but one never attempted leaves no trace. */
+    event facet RenderAtlas(layer_path: String, rankings: Json, title: String = "Emergency-access atlas", not_covered: Json = []) => (html_path: String) with Effect(kind = "pure") with Cost(tier = "moderate")
 }
 
 /** Emergency-access composition — the nested fan-out/fan-in pipeline. */
@@ -293,18 +296,44 @@ namespace osm.emergency.flows {
     }
 
     /** The atlas: regions -> merge city layers -> rank -> render. */
-    workflow ContinentalEmergencyAtlas(region_names: [String], max_cities: Long = 10, k: Long = 5, min_city_population: Long = 25000, weights: String = "", title: String = "Emergency-access atlas") => (map_html: String, rankings: Json, region_count: Long) andThen {
+    workflow ContinentalEmergencyAtlas(region_names: [String], max_cities: Long = 10, k: Long = 5, min_city_population: Long = 25000, weights: String = "", title: String = "Emergency-access atlas", not_covered: Json = []) => (map_html: String, rankings: Json, region_count: Long) andThen {
         regions = AnalyzeRegions(
             region_names = $.region_names, max_cities = $.max_cities, k = $.k,
             min_city_population = $.min_city_population, weights = $.weights
         )
         merged = osm.Transform.MergeLayers(inputs = regions.layers)
         ranked = RankRegions(region_metrics = regions.metrics)
-        map = RenderAtlas(layer_path = merged.result.output_path, rankings = ranked.rankings, title = $.title)
+        map = RenderAtlas(layer_path = merged.result.output_path, rankings = ranked.rankings, title = $.title, not_covered = $.not_covered)
         yield ContinentalEmergencyAtlas(
             map_html = map.html_path,
             rankings = ranked.rankings,
             region_count = ranked.region_count
+        )
+    }
+
+    /** The published North America atlas: its region list and what it leaves
+      * out, kept here so a re-run reproduces the page rather than depending on
+      * whoever types the inputs. The United States is not a region here: it
+      * has its own atlas, scored state by state, and the page says so. */
+    workflow NorthAmericaEmergencyAtlas(max_cities: Long = 10, k: Long = 5, min_city_population: Long = 25000, weights: String = "") => (map_html: String, rankings: Json, region_count: Long) andThen {
+        atlas = ContinentalEmergencyAtlas(
+            region_names = ["Alberta", "BritishColumbia", "Manitoba", "NewBrunswick",
+                "NewfoundlandAndLabrador", "NovaScotia", "Ontario", "PrinceEdwardIsland",
+                "Quebec", "Saskatchewan", "Yukon", "Greenland", "Mexico", "Belize",
+                "Guatemala", "ElSalvador", "Honduras", "Nicaragua", "CostaRica", "Panama",
+                "Bahamas", "Cuba", "Jamaica", "Haiti", "DominicanRepublic"],
+            max_cities = $.max_cities, k = $.k,
+            min_city_population = $.min_city_population, weights = $.weights,
+            title = "North America emergency-access atlas",
+            not_covered = [#{"region": "United States",
+                "note": "not in this atlas. It has its own, scored state by state:",
+                "link": "../../us/emergency-atlas/index.html",
+                "link_text": "US emergency-access atlas"}]
+        )
+        yield NorthAmericaEmergencyAtlas(
+            map_html = atlas.map_html,
+            rankings = atlas.rankings,
+            region_count = atlas.region_count
         )
     }
 }
