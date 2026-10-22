@@ -90,6 +90,15 @@ disclosed as "excluded" rather than the whole run hard-failing on one bad region
 run with **bounded region concurrency** — the download/extract tier is the disk-heavy
 one; the 5-region pilot needs no throttle.
 
+**Failed is not the same as left out.** A region that fails gets an "excluded" row; a
+region that was never in `region_names` leaves no trace, so a reader cannot tell "not
+analysed here" from "forgotten". `not_covered` (a list of `{region, note, link,
+link_text}`) puts a note on the page for each place left out on purpose. The North
+America atlas omits the United States, which has its own atlas scored state by state;
+`NorthAmericaEmergencyAtlas` carries both the region list and that note, so a re-run
+reproduces the published page instead of depending on whoever types the inputs.
+Links must be relative or http(s); anything else is dropped.
+
 ## Filtering & attributes
 
 Concrete OSM tags this feature keys on:
@@ -135,10 +144,11 @@ facilities; a Python predicate over feature `properties`/`tags` in `top_cities`.
 | `RegionReadiness(region, city_metrics, weights)` | event (pure) | Fan-in: population-weight region score, write city GeoJSON layer |
 | `RegionFailure(region, error)` | facet (script) | Failed-region marker → honest "excluded" row |
 | `RankRegions(region_metrics)` | facet (script) | Continental fan-in: sort by score, append excluded rows |
-| `RenderAtlas(layer_path, rankings, title)` | event (moderate) | Merged layer → MapLibre HTML + rankings table + About |
+| `RenderAtlas(layer_path, rankings, title, not_covered)` | event (moderate) | Merged layer → MapLibre HTML + rankings table + About, plus a note per place in `not_covered` |
 | `RouteCandidates` / `AnalyzeCityCategory` / `AnalyzeCityCategories` / `AnalyzeCity` / `AnalyzeCities` / `AnalyzeRegionFromCache` / `AnalyzeRegion` | facet | The nested fan-out/fan-in bodies |
 | `AnalyzeRegions(region_names, ...)` | workflow | Region fan-out |
-| `ContinentalEmergencyAtlas(region_names, ..., title)` | workflow | Full atlas: regions → merge → rank → render |
+| `ContinentalEmergencyAtlas(region_names, ..., title, not_covered)` | workflow | Full atlas: regions → merge → rank → render |
+| `NorthAmericaEmergencyAtlas(...)` | workflow | The published North America atlas: its 25-region list and the United States note |
 
 All facets are `Effect(kind="pure") Cost(tier="cheap")` except `RenderAtlas`
 (`Cost(tier="moderate")`).
