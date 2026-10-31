@@ -86,7 +86,7 @@ in [`docs/README.md`](docs/README.md).
 
 | Area | Specs |
 |------|-------|
-| **Flagship & cross-cutting** | [planet-extraction](docs/planet-extraction.md) · [fan-out-pattern](docs/fan-out-pattern.md) |
+| **Flagship & cross-cutting** | [planet-extraction](docs/planet-extraction.md) · [replication-publishing](docs/replication-publishing.md) · [fan-out-pattern](docs/fan-out-pattern.md) |
 | **Ingest & sources** | [cache-and-download](docs/cache-and-download.md) · [source-adapters](docs/source-adapters.md) · [shapefiles](docs/shapefiles.md) · [osm-changes](docs/osm-changes.md) · [clip](docs/clip.md) |
 | **Filter / transform / vocab** | [local-tag-queries](docs/local-tag-queries.md) · [filters](docs/filters.md) · [transform](docs/transform.md) · [population](docs/population.md) · [vocab](docs/vocab.md) · [spatial](docs/spatial.md) |
 | **Features / POI / buildings** | [amenities](docs/amenities.md) · [buildings](docs/buildings.md) · [poi](docs/poi.md) · [parks](docs/parks.md) · [boundaries](docs/boundaries.md) |
@@ -179,7 +179,7 @@ fwh_osm/
 ├── .claude/                        # MCP server config for Claude Code
 ├── agent-spec/                     # tools-pattern, cache-layout specs
 ├── agent.py                        # standalone AgentPoller variant
-├── scripts/                        # repo-level helper scripts (serve-tiled-map)
+├── scripts/                        # repo-level helper scripts (serve-tiled-map, backfill-layer-toggles, replay-selection)
 ├── tests/                          # repo-level integration tests
 └── src/osm_geocoder/
     ├── __init__.py                 # exports `domain: DomainPackage`

@@ -129,7 +129,7 @@ facilities; a Python predicate over feature `properties`/`tags` in `top_cities`.
 - **Routing** is the in-process `osm.Network.ApproxRoute` graph search (no
   GraphHopper/Valhalla daemon) — see [composed-workflows](composed-workflows.md) and the
   framework's `docs/architecture/approximate-freeway-routing.md`.
-- **Rendering**: MapLibre GL (CDN `unpkg`) + CARTO Voyager basemap in the emitted HTML —
+- **Rendering**: MapLibre GL (CDN `unpkg`) + keyless OpenStreetMap raster basemap in the emitted HTML —
   no server-side map library.
 
 ## Facets & workflows

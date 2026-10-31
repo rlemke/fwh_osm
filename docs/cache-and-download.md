@@ -60,7 +60,12 @@ A region request resolves and downloads in these stages:
   Geofabrik call. Geofabrik rebuilds every extract daily with a fresh MD5, so
   revalidating would re-pull gigabytes for effectively-unchanged data; cache-backed
   runs (MinIO) should not depend on egress.
-- `auto` (`CacheRegion`'s default) — defer to `FW_OSM_USE_CACHE_IF_PRESENT`.
+- `auto` (`CacheRegion`'s default) — defer to `FW_OSM_USE_CACHE_IF_PRESENT`, **except
+  against a self-hosted base**: there the env pin and offline mode are ignored and the
+  cached PBF is revalidated (If-Modified-Since → 304, never leaves our infrastructure),
+  so a rebuilt source is seen. Measured 2026-10-14: the US major-roads extract was
+  rebuilt with car-ferry access and `CacheRegion` kept returning the old PBF until the
+  cache entry was deleted by hand. A third-party base is still pinned.
 - `refresh` — force a full fresh download (used by the refresh workflows).
 - `revalidate` / `strict` — always conditional-GET against the remote.
 

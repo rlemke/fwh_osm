@@ -77,7 +77,8 @@ in the GeoJSON it is given, reading `properties` only to build tooltips/popups a
   gated behind `HAS_STATIC`, with the same explicit-error pattern.
 - **MapLibre GL JS `4.7.1` + PMTiles JS `3.2.1`** — loaded in the browser from the
   unpkg CDN by the `RenderTiledMap` template (not a Python dep). Basemap raster
-  tiles come from CARTO (`dark`/`light`) or `tile.openstreetmap.org` (`osm`), and
+  tiles come from keyless `tile.openstreetmap.org` for every option (`dark`/`light`
+  are the same tiles darkened/desaturated with MapLibre raster paint properties), and
   glyph fonts from `protomaps.github.io`.
 - No GIS engine or API key is required for any facet here.
 
@@ -126,11 +127,14 @@ surface without a handler in this module.
   `python -m http.server` returns `200 OK` with the full file and silently breaks
   the viewer; `file://` is unreliable across browsers. Use the shipped
   `scripts/serve-tiled-map`, or nginx/caddy/`npx http-server`.
-- **CDN dependency for tiled/heat maps.** The MapLibre + PMTiles JS and the CARTO/
+- **CDN dependency for tiled/heat maps.** The MapLibre + PMTiles JS and the
   OSM basemap + protomaps glyphs are fetched by the browser at view time — the
   viewer needs internet, even though the build was offline.
-- **MapLibre GL does not expand Leaflet's `{s}` subdomain token**, so CARTO
-  subdomains `a,b,c,d` are listed explicitly in the source tiles array.
+- **No CARTO basemaps.** CARTO began enforcing API keys in Aug 2026 and
+  watermarks unauthenticated tiles "API KEY REQUIRED"; `dark`/`light` moved to
+  keyless OSM raster on 2026-09-24. Do not swap in Esri's keyless dark basemap:
+  it serves `{z}/{y}/{x}` against these `{z}/{x}/{y}` templates, both return
+  HTTP 200, and the map is silently scrambled.
 - **`RenderTiledMap` uses absolute PMTiles URLs** assembled at runtime from the
   page's own origin+path (`here`), because relative `./` URLs are unreliable with
   pmtiles 3.x.

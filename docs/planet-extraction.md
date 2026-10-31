@@ -181,7 +181,14 @@ filtering. The one place it inspects tags is **boundary generation**, which sele
 | `ListExtracts` | event | Direct-child extract keys under a prefix (fan-out driver) |
 | `BuildPlanetExtracts` | workflow | End-to-end planet → published tree |
 | `BuildAdminSetWorkflow` | workflow | Distributed single-atomic admin set |
-| `BuildAdminFanout` | workflow | **Fan-out**: one `BuildAdminSet` per child, in parallel |
+| `BuildAdminFanout` | workflow | **Fan-out**: one `BuildAdminSet` per child, in parallel (`width` = `foreach limit`, 0 = unbounded) |
+| `PublishReplication` | event | Publish the next per-region replication diffs (`<region>-updates/`) from the served tree and advance the tag indexes |
+| `RequireFresh` | event | Gate: fail unless the named extracts in the bucket are younger than `max_age_days` |
+| `PublishRegions` | workflow | Re-publish named regions from the served tree without re-cutting (publisher refuses to replace newer data) |
+| `PublishReplicationDiffs` | workflow | The nightly replication publish (`fw svc osm-replicate`), run where the tree is and only when the memory is free |
+| `RefreshContinents` | workflow | The nightly re-split: update the planet, re-cut the continents, publish them (no country tier) |
+| `RefreshChain` | workflow | **Top-level entry point**: planet → continents → countries in one submission; ordering via `after`, placement via `Requires(dataset_planet_gb)`, a `RequireFresh` gate before the country tier (`country_width`, default 4). The county tier stays a separate `BuildAdminFanout` |
+| `BuildRegionExtracts` | workflow | Cut a tier from a continent held in the object store — never touches the planet, so it runs on any host with enough scratch |
 
 Every facet carries `with Effect(kind="io"/"external")` and `with Cost(tier=...)`
 mixins so the capability index (`fw_capabilities`) surfaces cost.

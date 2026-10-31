@@ -12,10 +12,11 @@ FFL, handlers, and tools. The two are wired together via the
 osm/
 ├── pyproject.toml                  # declares the facetwork.domains entry point
 ├── src/osm_geocoder/__init__.py    # exports `domain: DomainPackage`
-├── src/osm_geocoder/handlers/      # event-facet implementations (27 subpackages; see the library catalog below)
+├── src/osm_geocoder/handlers/      # event-facet implementations (33 subpackages + `shared/`; see the library catalog below)
 ├── src/osm_geocoder/ffl/           # top-level FFL workflows
 ├── src/osm_geocoder/handlers/<domain>/ffl/   # per-domain FFL (osm-geocoder convention)
-├── tools/                          # CLI utilities (PBF → tiles → HTML)
+├── src/osm_geocoder/tools/         # CLI utilities (PBF → tiles → HTML)
+├── scripts/                        # repo-level helpers (serve-tiled-map, …)
 ├── tests/                          # repo-level integration tests
 └── agent-spec/                     # cross-cutting design specs
 ```

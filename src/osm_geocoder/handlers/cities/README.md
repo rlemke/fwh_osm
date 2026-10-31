@@ -103,10 +103,10 @@ single merge step.
 
 ```bash
 # California cities + routes (fast, runnable on one runner):
-scripts/ffl-run <bundle>.ffl --workflow osm.Cities.routes.CitiesAndRoutesByZoom
+fw ffl run <bundle>.ffl --workflow osm.Cities.routes.CitiesAndRoutesByZoom
 
 # North America cities + routes (fan-out across the fleet):
-scripts/ffl-run <bundle>.ffl --workflow osm.Cities.routes.CitiesAndRoutesByZoomFanout
+fw ffl run <bundle>.ffl --workflow osm.Cities.routes.CitiesAndRoutesByZoomFanout
 
 # The output is a directory of index.html + PMTiles archives; serve it over
 # HTTP (PMTiles needs Range requests):
@@ -115,13 +115,13 @@ scripts/serve-tiled-map 8765 <output_map_dir>
 
 ### Viewer legibility
 
-`osm.viz.RenderTiledMap` renders on a **dark, no-label CARTO backdrop** by
+`osm.viz.RenderTiledMap` renders on a **dark backdrop** (keyless OpenStreetMap raster, darkened and desaturated in the viewer) by
 default so the band-coloured dots and routes pop — a full-colour OSM basemap
 competes with the thematic overlays (its own coloured highways camouflage the
 motorway routes). Routes are drawn with a casing beneath every city dot, dot
 radii and line widths interpolate with zoom, and a **legend** (bottom-right)
 names each band layer. Pick a different backdrop with the `basemap` param:
-`"dark"` (default), `"light"` (CARTO Positron), `"osm"` (full-colour
+`"dark"` (default), `"light"` (the same OSM tiles, desaturated), `"osm"` (full-colour
 OpenStreetMap), or `"none"` (flat dark, no tiles — offline-friendly).
 
 > **Runner image requirements:** tile building needs both `tippecanoe`

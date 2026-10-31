@@ -19,6 +19,7 @@ research paper in the framework repo (`docs/thesis/paper-geofabrik-replacement.m
 |------|----------------|
 | [planet-extraction.md](planet-extraction.md) | **Flagship.** Planet → per-region extract tree; self-generated boundaries + osmfr/TIGER fallback; single-atomic `BuildAdminSet`; adaptive memory batcher; incremental publish + resume; delta upkeep. |
 | [fan-out-pattern.md](fan-out-pattern.md) | The fleet fan-out pattern shared by heatmaps, cities, emergency, and planet: a `foreach` over region leaves → one distributed task per leaf, in parallel. |
+| [replication-publishing.md](replication-publishing.md) | Phase 2 of the self-hosted split: publishing per-region replication diffs (`<region>-updates/`) so the stamped `osmosis_replication_base_url` actually serves deltas (`PublishReplication`, `fw svc osm-replicate`). |
 
 ## Data ingest & sources
 
@@ -34,6 +35,7 @@ research paper in the framework repo (`docs/thesis/paper-geofabrik-replacement.m
 
 | Spec | What it covers |
 |------|----------------|
+| [local-tag-queries.md](local-tag-queries.md) | `osm.query.TagQuery` — arbitrary OSM tag questions answered from the extracts on disk; no Overpass, no API key. |
 | [filters.md](filters.md) | The `ByScript` predicate over `props` (Python expression on OSM tags), Osmose QA checks, validation — the core filtering mechanism. |
 | [transform.md](transform.md) | Geometry/attribute transforms. |
 | [population.md](population.md) | Population-weighted filtering / areal interpolation. |

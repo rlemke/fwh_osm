@@ -68,7 +68,11 @@ backbone flags) for map zooms 2–7. `zoom_handlers.py` wires each stage:
    with backbone repair (keep the network connected).
 7. **`ExportZoomLayers`** → `ZoomBuilderResult` (CSV + metrics + zoom distribution).
 
-`BuildZoomLayers` orchestrates 1→7 end-to-end for one region.
+`BuildZoomLayers` orchestrates 1→7 end-to-end for one region. Since 2026-10-14 the
+routing (step 3) and bypass/ring detection (step 5) can instead run as chunk tasks
+on any host: `PlanZoomRouting` → `RouteZoomChunks` / `DetectZoomChunks` →
+`BuildZoomLayers(chunk_votes = …, detect_results = …)`, which merges the chunks it
+finds and routes anything missing in its own task.
 
 ## Fan-out
 
@@ -136,7 +140,10 @@ stats/filter facets are `Effect(pure)` + `Cost(cheap)`.
 | `BuildAnchors` / `ComputeSBS` / `ComputeScores` | City anchors → SBS routing → per-zoom scores |
 | `DetectBypasses` / `DetectRings` | Settlement bypass / ring detection |
 | `SelectEdges` / `ExportZoomLayers` | Budgeted selection → exported zoom layers |
-| `BuildZoomLayers(cache, graph, …)` | End-to-end orchestration for one region |
+| `BuildZoomLayers(cache, graph, …)` | End-to-end orchestration for one region. `route_max_zoom` (default 7; 4 for a country on a major-roads graph) caps which zooms route city pairs; `max_pairs` caps pairs per zoom (0 = per-zoom default); `memory_gb` is not read by the handler — it exists so a call site can make it a claim floor (`with Requires(memory_gb = "$.memory_gb")`); `chunk_votes` / `detect_results` merge chunk-task output instead of routing/detecting in this task |
+| `PlanZoomRouting` | Cities, graph, anchors and the snap index, plus each routed zoom's city pairs cut into chunks (`chunk_pairs`, `detect_pairs`) under `output_dir/routing` |
+| `RouteZoomChunk` / `RouteZoomChunks` | Route + snap ONE chunk on whichever host claims it (the region's own router when ready and reachable, else the fleet-wide one); the plural form is a `foreach … limit $.width` over a plan. Idempotent — a re-delivered task returns the votes it already wrote |
+| `DetectZoomChunk` / `DetectZoomChunks` | Bypass or ring detection for ONE planned chunk, same shape as the routing chunks |
 
 ## Cache / output
 
