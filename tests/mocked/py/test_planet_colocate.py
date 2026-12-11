@@ -11,15 +11,11 @@ from __future__ import annotations
 from pathlib import Path
 
 import pytest
-
 from facetwork.emitter import emit_dict
 from facetwork.parser import parse
 from facetwork.validator import validate
 
-FFL = (
-    Path(__file__).resolve().parents[3]
-    / "src/osm_geocoder/handlers/planet/ffl/osmplanet.ffl"
-)
+FFL = Path(__file__).resolve().parents[3] / "src/osm_geocoder/handlers/planet/ffl/osmplanet.ffl"
 
 WORKFLOWS = [
     "BuildPlanetExtracts",
