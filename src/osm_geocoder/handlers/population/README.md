@@ -142,7 +142,7 @@ Population data in OSM comes from the `population` tag. The parser handles vario
 ```afl
 workflow LargeCities() => (map_path: String) andThen {
     cache = osm.cache.Europe.Germany()
-    cities = osm.Population.Cities(cache = cache.cache, min_population = 100000)
+    cities = osm.Source.PBF.ExtractPopulation(cache = cache.cache, place_type = "city", min_population = 100000)
     map = osm.viz.RenderMap(
         geojson_path = cities.result.output_path,
         title = "Cities over 100,000",
@@ -156,7 +156,7 @@ workflow LargeCities() => (map_path: String) andThen {
 ```afl
 workflow MediumCities() => (result: PopulationFilteredFeatures) andThen {
     cache = osm.cache.Europe.France()
-    all_cities = osm.Population.Cities(cache = cache.cache)
+    all_cities = osm.Source.PBF.ExtractPopulation(cache = cache.cache, place_type = "city")
     filtered = osm.Population.FilterByPopulationRange(
         input_path = all_cities.result.output_path,
         min_population = 50000,
@@ -171,7 +171,7 @@ workflow MediumCities() => (result: PopulationFilteredFeatures) andThen {
 ```afl
 workflow CityStats() => (total: Long, largest: Long, average: Long) andThen {
     cache = osm.cache.NorthAmerica.US.California()
-    cities = osm.Population.Cities(cache = cache.cache)
+    cities = osm.Source.PBF.ExtractPopulation(cache = cache.cache, place_type = "city")
     stats = osm.Population.PopulationStatistics(
         input_path = cities.result.output_path,
         place_type = "city"

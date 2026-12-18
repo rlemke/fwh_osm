@@ -21,7 +21,7 @@ namespace osm.ElevationMap {
         color: String = "#e74c3c"
     ) => (map_path: String, feature_count: Long, matched_count: Long) andThen {
         // Extract bicycle routes from OSM data
-        routes = BicycleRoutes(cache = $.cache, network = $.network)
+        routes = osm.Source.PBF.ExtractRoutes(cache = $.cache, route_type = "bicycle", network = $.network)
 
         // Enrich route geometries with elevation data from SRTM
         enriched = EnrichWithElevation(input_path = routes.result.output_path)
@@ -54,7 +54,7 @@ namespace osm.ElevationMap {
         title: String = "High Elevation Hiking Trails",
         color: String = "#e67e22"
     ) => (map_path: String, feature_count: Long, matched_count: Long) andThen {
-        trails = HikingTrails(cache = $.cache, network = $.network)
+        trails = osm.Source.PBF.ExtractRoutes(cache = $.cache, route_type = "hiking", network = $.network)
         enriched = EnrichWithElevation(input_path = trails.result.output_path)
         filtered = FilterByMaxElevation(
             input_path = enriched.result.output_path,
@@ -81,7 +81,7 @@ namespace osm.ElevationMap {
         title: String = "High Elevation Routes",
         color: String = "#3498db"
     ) => (map_path: String, feature_count: Long, matched_count: Long) andThen {
-        routes = osm.Routes.ExtractRoutes(
+        routes = osm.Source.PBF.ExtractRoutes(
             cache = $.cache,
             route_type = $.route_type,
             network = $.network
@@ -112,7 +112,7 @@ namespace osm.ElevationMap {
         title: String = "Climbing Routes",
         color: String = "#9b59b6"
     ) => (map_path: String, feature_count: Long, matched_count: Long) andThen {
-        routes = osm.Routes.ExtractRoutes(
+        routes = osm.Source.PBF.ExtractRoutes(
             cache = $.cache,
             route_type = $.route_type,
             network = $.network
@@ -142,7 +142,7 @@ namespace osm.ElevationMap {
         title: String = "High Elevation Cycling Routes",
         color: String = "#e74c3c"
     ) => (map_path: String, feature_count: Long, matched_count: Long, route_count: Long, total_length_km: Double) andThen {
-        routes = BicycleRoutes(cache = $.cache, network = $.network)
+        routes = osm.Source.PBF.ExtractRoutes(cache = $.cache, route_type = "bicycle", network = $.network)
         enriched = EnrichWithElevation(input_path = routes.result.output_path)
         filtered = FilterByMaxElevation(
             input_path = enriched.result.output_path,

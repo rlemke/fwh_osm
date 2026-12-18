@@ -42,7 +42,7 @@ workflow VisualizeBicycleRoutes(region) => (map_path, route_count) andThen {
     yield VisualizeBicycleRoutes(map_path = f.map_path, route_count = f.route_count)
 }
 facet VisualizeBicycleRoutesFromCache(cache: OSMCache) => (map_path, route_count) andThen {
-    routes = osm.Routes.BicycleRoutes(cache = $.cache, include_infrastructure = true)
+    routes = osm.Source.PBF.ExtractRoutes(cache = $.cache, route_type = "bicycle", include_infrastructure = true)
     map    = osm.viz.RenderMap(geojson_path = routes.result.output_path, title = ..., color = ...)
     yield VisualizeBicycleRoutesFromCache(map_path = map.result.output_path, route_count = routes.result.feature_count)
 }

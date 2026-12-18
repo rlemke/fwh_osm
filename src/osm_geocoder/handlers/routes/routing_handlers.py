@@ -408,7 +408,7 @@ def _build_pairs(cities: list[dict], strategy: str) -> list[dict]:
 def plan_city_pairs(payload: dict) -> dict:
     """PlanCityPairs: turn a cities GeoJSON into origin/destination pairs.
 
-    Reads the >100k-pop city centroids (osm.Population.Cities output), optionally
+    Reads the >100k-pop city centroids (osm.Source.PBF.ExtractPopulation place_type="city" output), optionally
     caps to the ``cap`` most-populous, pairs them per ``strategy``, and returns
     the pairs as an inline JSON string the Java RouteBatch handler consumes.
     """

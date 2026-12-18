@@ -28,7 +28,7 @@ namespace osm.RegionMap {
 
         cached = osm.cache.Download(region = resolved.region)
 
-        routes = BicycleRoutes(cache = cached.cache, network = $.network)
+        routes = osm.Source.PBF.ExtractRoutes(cache = cached.cache, route_type = "bicycle", network = $.network)
 
         enriched = EnrichWithElevation(input_path = routes.result.output_path)
 
@@ -64,7 +64,7 @@ namespace osm.RegionMap {
 
         cached = osm.cache.Download(region = resolved.region)
 
-        trails = HikingTrails(cache = cached.cache, network = $.network)
+        trails = osm.Source.PBF.ExtractRoutes(cache = cached.cache, route_type = "hiking", network = $.network)
 
         enriched = EnrichWithElevation(input_path = trails.result.output_path)
 
@@ -101,7 +101,7 @@ namespace osm.RegionMap {
 
         cached = osm.cache.Download(region = resolved.region)
 
-        routes = osm.Routes.ExtractRoutes(
+        routes = osm.Source.PBF.ExtractRoutes(
             cache = cached.cache,
             route_type = $.route_type,
             network = $.network

@@ -16,8 +16,7 @@ workflow VisualizeBicycleRoutes(region: String = "Liechtenstein")
     cache = osm.ops.CacheRegion(region = $.region)
 
     // Stage 2: Extract bicycle routes
-    routes = osm.Routes.BicycleRoutes(
-        cache = cache.cache,
+    routes = osm.Source.PBF.ExtractRoutes(cache = cache.cache, route_type = "bicycle",
         include_infrastructure = true
     )
 
@@ -44,7 +43,7 @@ workflow AnalyzeParks(region: String = "Liechtenstein")
     => (total_parks: Long, total_area: Double, national: Long, state: Long) andThen {
 
     cache = osm.ops.CacheRegion(region = $.region)
-    parks = osm.Parks.ExtractParks(cache = cache.cache, park_type = "all")
+    parks = osm.Source.PBF.ExtractParks(cache = cache.cache, park_type = "all")
     stats = osm.Parks.ParkStatistics(input_path = parks.result.output_path)
 
     yield AnalyzeParks(
@@ -65,7 +64,7 @@ workflow LargeCitiesMap(region: String = "Liechtenstein", min_pop: Long = 10000)
     => (map_path: String, city_count: Long) andThen {
 
     cache = osm.ops.CacheRegion(region = $.region)
-    cities = osm.Population.Cities(cache = cache.cache, min_population = 0)
+    cities = osm.Source.PBF.ExtractPopulation(cache = cache.cache, place_type = "city", min_population = 0)
 
     // Filter by population
     large = osm.Population.FilterByPopulation(
@@ -100,10 +99,10 @@ workflow TransportOverview(region: String = "Liechtenstein")
     cache = osm.ops.CacheRegion(region = $.region)
 
     // Parallel extraction (conceptually)
-    bicycle = osm.Routes.BicycleRoutes(cache = cache.cache, include_infrastructure = false)
-    hiking = osm.Routes.HikingTrails(cache = cache.cache, include_infrastructure = false)
-    train = osm.Routes.TrainRoutes(cache = cache.cache, include_infrastructure = false)
-    bus = osm.Routes.BusRoutes(cache = cache.cache, include_infrastructure = false)
+    bicycle = osm.Source.PBF.ExtractRoutes(cache = cache.cache, route_type = "bicycle", include_infrastructure = false)
+    hiking = osm.Source.PBF.ExtractRoutes(cache = cache.cache, route_type = "hiking", include_infrastructure = false)
+    train = osm.Source.PBF.ExtractRoutes(cache = cache.cache, route_type = "train", include_infrastructure = false)
+    bus = osm.Source.PBF.ExtractRoutes(cache = cache.cache, route_type = "bus", include_infrastructure = false)
 
     // Statistics for each
     bicycle_stats = osm.Routes.RouteStatistics(input_path = bicycle.result.output_path)
@@ -129,7 +128,7 @@ workflow NationalParksAnalysis(region: String = "Liechtenstein")
     => (map_path: String, park_count: Long, total_area: Double, avg_area: Double) andThen {
 
     cache = osm.ops.CacheRegion(region = $.region)
-    all_parks = osm.Parks.ExtractParks(cache = cache.cache, park_type = "all")
+    all_parks = osm.Source.PBF.ExtractParks(cache = cache.cache, park_type = "all")
 
     // Filter to national parks only
     national = osm.Parks.FilterParksByType(
@@ -163,7 +162,7 @@ workflow CityAnalysis(region: String = "Liechtenstein", min_population: Long = 1
     => (map_path: String, large_cities: Long, total_pop: Long) andThen {
 
     cache = osm.ops.CacheRegion(region = $.region)
-    cities = osm.Population.Cities(cache = cache.cache, min_population = $.min_population)
+    cities = osm.Source.PBF.ExtractPopulation(cache = cache.cache, place_type = "city", min_population = $.min_population)
     stats = osm.Population.PopulationStatistics(
         input_path = cities.result.output_path,
         place_type = "city"
@@ -193,8 +192,8 @@ workflow TransportMap(region: String = "Liechtenstein")
     cache = osm.ops.CacheRegion(region = $.region)
 
     // Extract different transport types
-    bicycle = osm.Routes.BicycleRoutes(cache = cache.cache, include_infrastructure = false)
-    hiking = osm.Routes.HikingTrails(cache = cache.cache, include_infrastructure = false)
+    bicycle = osm.Source.PBF.ExtractRoutes(cache = cache.cache, route_type = "bicycle", include_infrastructure = false)
+    hiking = osm.Source.PBF.ExtractRoutes(cache = cache.cache, route_type = "hiking", include_infrastructure = false)
 
     // Create map from primary layer
     bicycle_map = osm.viz.RenderMap(
@@ -216,7 +215,7 @@ workflow StateBoundariesWithStats(region: String = "Liechtenstein")
     => (map_path: String, state_count: Long) andThen {
 
     cache = osm.ops.CacheRegion(region = $.region)
-    boundaries = osm.Boundaries.StateBoundaries(cache = cache.cache)
+    boundaries = osm.Source.PBF.ExtractBoundaries(cache = cache.cache, boundary_type = "admin", admin_level = 4)
 
     map = osm.viz.RenderMap(
         geojson_path = boundaries.result.output_path,
@@ -274,9 +273,9 @@ workflow RegionalAnalysis(region: String = "Liechtenstein")
     cache = osm.ops.CacheRegion(region = $.region)
 
     // Extract multiple feature types
-    parks = osm.Parks.ExtractParks(cache = cache.cache, park_type = "all")
-    routes = osm.Routes.BicycleRoutes(cache = cache.cache, include_infrastructure = false)
-    cities = osm.Population.Cities(cache = cache.cache, min_population = 0)
+    parks = osm.Source.PBF.ExtractParks(cache = cache.cache, park_type = "all")
+    routes = osm.Source.PBF.ExtractRoutes(cache = cache.cache, route_type = "bicycle", include_infrastructure = false)
+    cities = osm.Source.PBF.ExtractPopulation(cache = cache.cache, place_type = "city", min_population = 0)
 
     // Calculate statistics for each
     park_stats = osm.Parks.ParkStatistics(input_path = parks.result.output_path)
@@ -435,7 +434,7 @@ workflow TransitAccessibility(
     dl = osm.Transit.GTFS.DownloadFeed(url = $.gtfs_url)
 
     // Extract buildings from OSM and stops from GTFS in parallel
-    buildings = osm.Buildings.ExtractBuildings(cache = cache.cache)
+    buildings = osm.Source.PBF.ExtractBuildings(cache = cache.cache)
     stops = osm.Transit.GTFS.ExtractStops(feed = dl.feed)
 
     // Compute walk-distance accessibility bands

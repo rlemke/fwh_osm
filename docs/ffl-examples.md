@@ -134,7 +134,7 @@ namespace my.osm {
         resolved = osm.Region.ResolveRegion(name = $.region)
         cached = osm.cache.Download(region = resolved.region)
 
-        all = osm.Amenities.ExtractAmenities(cache = cached.cache, category = "all")
+        all = osm.Source.PBF.ExtractAmenities(cache = cached.cache, category = "all")
 
         cafes = osm.Amenities.FilterAmenitiesByCategory(
             input_path = all.result.output_path, category = "cafe")
@@ -175,7 +175,7 @@ namespace my.osm {
 
         tag = osm.Vocab.ResolveTag(term = $.term)
 
-        all = osm.Amenities.ExtractAmenities(cache = cached.cache, category = "all")
+        all = osm.Source.PBF.ExtractAmenities(cache = cached.cache, category = "all")
 
         matched = osm.Filters.FilterByOSMTag(
             input_path = all.result.output_path,

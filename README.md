@@ -49,7 +49,7 @@ namespace my.osm {
 
         tag = osm.Vocab.ResolveTag(term = $.term)
 
-        all = osm.Amenities.ExtractAmenities(cache = cached.cache, category = "all")
+        all = osm.Source.PBF.ExtractAmenities(cache = cached.cache, category = "all")
 
         matched = osm.Filters.FilterByOSMTag(
             input_path = all.result.output_path,

@@ -38,7 +38,7 @@ namespace test.population {
         cached = osm.cache.Download(region = resolved.region)
 
         // 3. Extract all cities with population from the OSM data
-        cities = ExtractPlacesWithPopulation(
+        cities = osm.Source.PBF.ExtractPopulation(
             cache = cached.cache,
             place_type = "city",
             min_population = $.min_population

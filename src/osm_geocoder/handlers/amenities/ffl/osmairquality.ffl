@@ -122,7 +122,7 @@ namespace osm.SchoolAirQuality {
         cached = osm.cache.Download(region = resolved.region)
 
         // 3. Extract schools from OSM
-        schools = osm.Amenities.ExtractAmenities(
+        schools = osm.Source.PBF.ExtractAmenities(
             cache = cached.cache,
             category = "education"
         )
