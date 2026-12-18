@@ -28,9 +28,6 @@ namespace osm.Source.PBF {
     /** Extracts populated places from a PBF file. */
     event facet ExtractPopulation(cache: OSMCache, place_type: String = "all", min_population: Long = 0) => (result: osm.Population.PopulationFilteredFeatures) with Effect(kind = "external") with Cost(tier = "expensive")
 
-    /** Extracts points of interest from a PBF file. */
-    event facet ExtractPOIs(cache: OSMCache) => (pois: OSMCache) with Effect(kind = "external") with Cost(tier = "expensive")
-
     /** Cheap, cached single-category extract — the uniform Extract(category) primitive.
      *
      * Warms the cheap point categories (amenities, population) in ONE cached osmium

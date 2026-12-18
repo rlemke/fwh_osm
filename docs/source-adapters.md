@@ -28,7 +28,8 @@ the same schema.
 
 Each adapter exposes the same verb set — `ExtractRoutes`, `ExtractAmenities`,
 `ExtractRoads`, `ExtractParks`, `ExtractBuildings`, `ExtractBoundaries`,
-`ExtractPopulation`, `ExtractPOIs` (GeoJSON names them `Load*`) — differing only in
+`ExtractPopulation`, `ExtractPOIs` (GeoJSON names them `Load*`; PBF has no `ExtractPOIs`, since
+`ExtractAmenities` and `ExtractCategory` cover it) — differing only in
 the **input handle** and the **extraction mechanism**:
 
 - **PBF** (`pbf_source.py`) — takes an `OSMCache`. Delegates each category to the

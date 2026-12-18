@@ -523,46 +523,6 @@ def _empty_population_result(payload: dict) -> dict:
 
 
 # ---------------------------------------------------------------------------
-# POIs
-# ---------------------------------------------------------------------------
-
-
-def _extract_pois(payload: dict) -> dict:
-    """PBF POI extraction via osmium."""
-    _require_osmium("ExtractPOIs")
-
-    from ..poi.poi_handlers import extract_pois
-
-    cache = _cache_from_payload(payload)
-    step_log = payload.get("_step_log")
-
-    qualified = f"{NAMESPACE}.ExtractPOIs"
-    hit = cached_result(qualified, cache, {}, step_log)
-    if hit is not None:
-        return hit
-
-    pbf_path = cache.get("path", "")
-    if step_log:
-        step_log(f"PBF.ExtractPOIs: extracting from {uri_stem(pbf_path)}")
-
-    result = extract_pois(
-        pbf_path,
-        heartbeat=payload.get("_task_heartbeat"),
-        task_uuid=payload.get("_task_uuid", ""),
-    )
-
-    rv = {"pois": result}
-    save_result_meta(qualified, cache, {}, rv)
-    if step_log:
-        step_log("PBF.ExtractPOIs: extraction complete", level="success")
-    return rv
-
-
-def _empty_cache() -> dict:
-    return {"url": "", "path": "", "date": _now(), "size": 0, "wasInCache": False}
-
-
-# ---------------------------------------------------------------------------
 # Uniform cheap extract — the Extract(category) facade
 # ---------------------------------------------------------------------------
 
@@ -680,7 +640,6 @@ PBF_DISPATCH: dict[str, callable] = {
     f"{NAMESPACE}.ExtractBuildings": _extract_buildings,
     f"{NAMESPACE}.ExtractBoundaries": _extract_boundaries,
     f"{NAMESPACE}.ExtractPopulation": _extract_population,
-    f"{NAMESPACE}.ExtractPOIs": _extract_pois,
     f"{NAMESPACE}.ExtractCategory": _extract_category,
     f"{NAMESPACE}.ToGeoJson": _to_geojson,
 }

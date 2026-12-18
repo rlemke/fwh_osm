@@ -241,12 +241,12 @@ def compute_pairwise_routes(payload: dict) -> dict:
     # Determine routing backend
     use_pgrouting = bool(topology.get("region"))
     if use_pgrouting:
-        from ..downloads.postgis_importer import get_postgis_url
+        from ..routing.pgrouting_router import POSTGIS_URL
 
-        postgis_url = topology.get("postgisUrl") or get_postgis_url()
-        # Rewrite sanitized URL back to real URL for connection
+        postgis_url = topology.get("postgisUrl") or POSTGIS_URL
+        # A sanitized URL (password masked) cannot connect; use the configured one
         if "***" in postgis_url:
-            postgis_url = get_postgis_url()
+            postgis_url = POSTGIS_URL
         region = topology.get("region", "")
         profile = topology.get("profile", "car")
         import re

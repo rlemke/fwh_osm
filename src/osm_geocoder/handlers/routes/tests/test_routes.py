@@ -272,3 +272,80 @@ class TestHandlerRegistration:
     def test_namespace_value(self):
         """Test namespace is correct."""
         assert NAMESPACE == "osm.Routes"
+
+
+OPL_ROUTES = """\
+n1 v1 x9.50 y47.10
+n2 v1 x9.51 y47.11
+n3 v1 x9.52 y47.12
+n4 v1 x9.53 y47.13 Tamenity=bicycle_parking
+n5 v1 x9.54 y47.14 Tamenity=shelter
+w10 v1 Thighway=residential Nn1,n2
+w11 v1 Thighway=cycleway Nn2,n3
+w12 v1 Thighway=path,sac_scale=hiking Nn3,n4
+r100 v1 Ttype=route,route=bicycle,network=rcn,name=Rheinroute Mw10@,w11@
+r101 v1 Ttype=route,route=hiking,network=lwn Mw12@
+"""
+
+
+@pytest.fixture
+def routes_opl(tmp_path, monkeypatch):
+    monkeypatch.setenv("FW_OUTPUT_BASE", str(tmp_path / "out"))
+    p = tmp_path / "tiny.opl"
+    p.write_text(OPL_ROUTES)
+    return str(p)
+
+
+@requires_osmium
+class TestExtractRoutes:
+    def _features(self, path):
+        with open(path) as f:
+            return json.load(f)["features"]
+
+    def test_bicycle_relation_members_tagged_ways_and_infrastructure(self, routes_opl, tmp_path):
+        from osm_geocoder.handlers.routes.route_extractor import extract_routes
+
+        out = tmp_path / "bike.geojson"
+        res = extract_routes(routes_opl, route_type="bicycle", output_path=out)
+        feats = self._features(out)
+        by_type = {}
+        for f in feats:
+            by_type.setdefault(f["properties"]["feature_type"], []).append(f)
+        # w10 (relation member, untagged for cycling) + w11 (cycleway): both ways
+        assert sorted(f["properties"]["osm_id"] for f in by_type["way"]) == [10, 11]
+        assert by_type["way"][0]["properties"]["network"] == "rcn"
+        # one route feature for r100, built from its two member ways
+        (route,) = by_type["route"]
+        assert route["properties"]["name"] == "Rheinroute"
+        assert route["geometry"]["type"] == "MultiLineString"
+        assert len(route["geometry"]["coordinates"]) == 2
+        # bicycle parking is infrastructure; the hiking shelter is not
+        assert [f["properties"]["osm_id"] for f in by_type["infrastructure"]] == [4]
+        assert all(f["properties"]["route_types"] == ["bicycle"] for f in feats)
+        assert res.feature_count == len(feats) == 4
+        assert res.route_type == "bicycle"
+
+    def test_hiking_excludes_bicycle_relation(self, routes_opl, tmp_path):
+        from osm_geocoder.handlers.routes.route_extractor import extract_routes
+
+        out = tmp_path / "hike.geojson"
+        extract_routes(routes_opl, route_type="hiking", output_path=out)
+        ids = {(f["properties"]["feature_type"], f["properties"]["osm_id"]) for f in self._features(out)}
+        assert ("way", 12) in ids and ("route", 101) in ids and ("infrastructure", 5) in ids
+        assert ("way", 10) not in ids and ("route", 100) not in ids
+
+    def test_network_filter_keeps_only_that_networks_relations(self, routes_opl, tmp_path):
+        from osm_geocoder.handlers.routes.route_extractor import extract_routes
+
+        out = tmp_path / "ncn.geojson"
+        res = extract_routes(routes_opl, route_type="bicycle", network="ncn", output_path=out)
+        assert res.feature_count == 0  # r100 is rcn; tag-only ways have no network
+
+    def test_output_feeds_stats(self, routes_opl, tmp_path):
+        from osm_geocoder.handlers.routes.route_extractor import extract_routes
+
+        out = tmp_path / "bike.geojson"
+        extract_routes(routes_opl, route_type="bicycle", output_path=out)
+        stats = calculate_route_stats(str(out))
+        assert stats.route_count == 1 and stats.infrastructure_count == 1
+        assert stats.total_length_km > 0 and stats.route_type == "bicycle"

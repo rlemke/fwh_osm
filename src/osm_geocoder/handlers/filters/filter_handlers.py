@@ -44,7 +44,7 @@ def _file_size(path: str) -> int:
 
 # Check for boundary extractor availability (for ExtractAndFilterByRadius)
 try:
-    from .boundary_extractor import HAS_OSMIUM, extract_boundaries
+    from ..boundaries.boundary_extractor import HAS_OSMIUM, extract_boundaries
 except ImportError:
     HAS_OSMIUM = False
 
