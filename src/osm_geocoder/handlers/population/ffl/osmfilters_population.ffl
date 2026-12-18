@@ -44,31 +44,9 @@ namespace osm.Population {
         over a continent is millions of pairs. */
     event facet TopNByPopulation(input_path: String, n: Long = 50) => (result: PopulationFilteredFeatures) with Effect(kind = "pure") with Cost(tier = "cheap")
 
-    /** Extracts places with population tags from PBF, filtered by type and minimum. */
-    event facet ExtractPlacesWithPopulation(cache: OSMCache, place_type: String = "all",
-        min_population: Long = 0) => (result: PopulationFilteredFeatures) with Effect(kind = "external") with Cost(tier = "expensive")
-
     /** Computes population statistics for a GeoJSON file. */
     event facet PopulationStatistics(input_path: String,
         place_type: String = "all") => (stats: PopulationStats) with Effect(kind = "pure") with Cost(tier = "cheap")
-
-    /** Extracts cities (place=city) with population data. */
-    event facet Cities(cache: OSMCache, min_population: Long = 0) => (result: PopulationFilteredFeatures) with Effect(kind = "external") with Cost(tier = "expensive")
-
-    /** Extracts towns (place=town) with population data. */
-    event facet Towns(cache: OSMCache, min_population: Long = 0) => (result: PopulationFilteredFeatures) with Effect(kind = "external") with Cost(tier = "expensive")
-
-    /** Extracts villages (place=village) with population data. */
-    event facet Villages(cache: OSMCache, min_population: Long = 0) => (result: PopulationFilteredFeatures) with Effect(kind = "external") with Cost(tier = "expensive")
-
-    /** Extracts countries (admin_level=2) with population data. */
-    event facet Countries(cache: OSMCache) => (result: PopulationFilteredFeatures) with Effect(kind = "external") with Cost(tier = "expensive")
-
-    /** Extracts states and provinces (admin_level=4) with population data. */
-    event facet States(cache: OSMCache) => (result: PopulationFilteredFeatures) with Effect(kind = "external") with Cost(tier = "expensive")
-
-    /** Extracts counties (admin_level=6) with population data. */
-    event facet Counties(cache: OSMCache) => (result: PopulationFilteredFeatures) with Effect(kind = "external") with Cost(tier = "expensive")
 
     /** Extracts all places that have a population tag. */
     event facet AllPopulatedPlaces(cache: OSMCache, min_population: Long = 0) => (result: PopulationFilteredFeatures) with Effect(kind = "external") with Cost(tier = "expensive")

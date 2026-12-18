@@ -160,9 +160,8 @@ stats/filter facets are `Effect(pure)` + `Cost(cheap)`.
 
 ## Gotchas & notes
 
-- **Extraction facets are declared here but serviced by the source adapters.** Don't
-  expect `osm.Roads.Motorways` to have a handler in `road_handlers.py`; road
-  extraction runs through `osm.Source.PBF.ExtractRoads` (+ PostGIS/Overture).
+- **Extraction lives in the source adapters, not `osm.Roads`.** `osm.Roads` holds the
+  schemas plus the pure filters/statistics; road extraction runs through `osm.Source.PBF.ExtractRoads` (+ PostGIS/Overture).
 - **Incomplete geometry is skipped, not failed** — ways with missing nodes (common at
   per-region extract seams) are dropped silently in `extract_roads`.
 - **ZoomBuilder needs a running GraphHopper.** `ComputeSBS` will not route without the

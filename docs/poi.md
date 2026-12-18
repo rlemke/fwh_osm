@@ -129,8 +129,8 @@ POI extract → render).
 - **The 7 plain facets are inert.** Referencing `Prisons`/`Volcanos`/etc. in a
   workflow will not execute — they are schema-only placeholders.
 - **Name collisions across namespaces.** `osm.POIs.NationalParks` (placeholder) is
-  distinct from `osm.Parks.NationalParks` (the real area extractor) — use the
-  qualified name.
+  not the national-park area extractor — use
+  `osm.Source.PBF.ExtractParks(park_type = "national")` for that.
 
 ## Related specs
 

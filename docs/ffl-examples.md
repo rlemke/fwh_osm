@@ -97,14 +97,14 @@ namespace my.osm {
     use osm.cache
     use osm.Amenities
 
-    /** Every restaurant in a named region. */
+    /** Every food-and-drink place (restaurants, cafes, bars, fast food) in a named region. */
     workflow RestaurantsIn(region: String = "Oregon") => (path: String, count: Long) andThen {
 
         resolved = osm.Region.ResolveRegion(name = $.region)
 
         cached = osm.cache.Download(region = resolved.region, cache_policy = "prefer_cache")
 
-        food = osm.Amenities.Restaurants(cache = cached.cache)
+        food = osm.Source.PBF.ExtractAmenities(cache = cached.cache, category = "food")
 
         yield RestaurantsIn(path = food.result.output_path, count = food.result.feature_count)
     }
@@ -129,25 +129,25 @@ namespace my.osm {
     use osm.Filters
 
     /** One extraction, three cheap refinements in parallel. */
-    workflow AmenitySlices(region: String = "Oregon") => (cafes: String, bars: String) andThen {
+    workflow AmenitySlices(region: String = "Oregon") => (food: String, health: String) andThen {
 
         resolved = osm.Region.ResolveRegion(name = $.region)
         cached = osm.cache.Download(region = resolved.region)
 
         all = osm.Source.PBF.ExtractAmenities(cache = cached.cache, category = "all")
 
-        cafes = osm.Amenities.FilterAmenitiesByCategory(
-            input_path = all.result.output_path, category = "cafe")
+        food = osm.Amenities.FilterByCategory(
+            input_path = all.result.output_path, category = "food")
 
-        bars = osm.Amenities.FilterAmenitiesByCategory(
-            input_path = all.result.output_path, category = "bar")
+        health = osm.Amenities.FilterByCategory(
+            input_path = all.result.output_path, category = "healthcare")
 
         tagged = osm.Filters.FilterGeoJSONByOSMType(
             input_path = all.result.output_path, osm_type = "node")
 
         yield AmenitySlices(
-            cafes = cafes.result.output_path,
-            bars = bars.result.output_path)
+            food = food.result.output_path,
+            health = health.result.output_path)
     }
 }
 ```
@@ -212,7 +212,7 @@ namespace my.osm {
 
             cached = osm.cache.Download(region = $.r, cache_policy = "prefer_cache")
 
-            food = osm.Amenities.Restaurants(cache = cached.cache)
+            food = osm.Source.PBF.ExtractAmenities(cache = cached.cache, category = "food")
 
             yield RestaurantsAcross(paths = [food.result.output_path])
         }

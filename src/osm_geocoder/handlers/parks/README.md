@@ -130,18 +130,18 @@ Parks are output as GeoJSON with detailed properties:
 ```afl
 workflow USNationalParks() => (result: ParkFeatures) andThen {
     cache = osm.cache.NorthAmerica.US.UnitedStates()
-    parks = osm.Parks.NationalParks(cache = cache.cache)
+    parks = osm.Source.PBF.ExtractParks(cache = cache.cache, park_type = "national")
     yield USNationalParks(result = parks.result)
 }
 ```
 
-### Extract Large Parks with Statistics
+### Extract Parks with Statistics
 ```afl
-workflow LargeParksWithStats() => (map_path: String, total_area: Double) andThen {
+workflow ParksWithStats() => (map_path: String, total_area: Double) andThen {
     cache = osm.cache.NorthAmerica.US.California()
 
-    // Extract parks >= 100 km²
-    parks = osm.Parks.LargeParks(cache = cache.cache, min_area_km2 = 100)
+    // Extract every park (no source adapter filters by area)
+    parks = osm.Source.PBF.ExtractParks(cache = cache.cache, park_type = "all")
 
     // Get statistics
     stats = osm.Parks.ParkStatistics(input_path = parks.result.output_path)
@@ -149,11 +149,11 @@ workflow LargeParksWithStats() => (map_path: String, total_area: Double) andThen
     // Visualize
     map = osm.viz.RenderMap(
         geojson_path = parks.result.output_path,
-        title = "Large Parks",
+        title = "Parks",
         color = "#27ae60"
     )
 
-    yield LargeParksWithStats(
+    yield ParksWithStats(
         map_path = map.result.output_path,
         total_area = stats.stats.total_area_km2
     )
@@ -166,8 +166,9 @@ workflow StrictReserves() => (result: ParkFeatures) andThen {
     cache = osm.cache.Europe.Germany()
 
     // Extract only strict nature reserves (IUCN 1a, 1b)
-    reserves = osm.Parks.ProtectedAreas(
+    reserves = osm.Source.PBF.ExtractParks(
         cache = cache.cache,
+        park_type = "all",
         protect_classes = "1a,1b"
     )
 

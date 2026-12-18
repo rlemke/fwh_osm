@@ -80,7 +80,7 @@ workflow AnalyzeResidentialBuildings(region: String = "Liechtenstein")
     cache = osm.ops.CacheRegion(region = $.region)
 
     // Stage 2: Extract residential buildings
-    buildings = osm.Buildings.ResidentialBuildings(cache = cache.cache)
+    buildings = osm.Source.PBF.ExtractBuildings(cache = cache.cache, building_type = "residential")
 
     // Stage 3: Calculate statistics
     stats = osm.Buildings.BuildingStatistics(input_path = buildings.result.output_path)

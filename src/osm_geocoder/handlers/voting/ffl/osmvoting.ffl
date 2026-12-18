@@ -80,11 +80,6 @@ namespace census.tiger.Districts {
     event facet VotingPrecincts(state: String,
         year: Long = 2020) => (cache: TIGERCache) with Effect(kind = "external") with Cost(tier = "expensive")
 
-    /** Downloads senate, house, and precinct boundaries for a state in one call.
-        @param state  State name, abbreviation, or FIPS code
-        @param year   TIGER data year: 2020-2024 (default 2024) */
-    event facet AllStateDistricts(state: String,
-        year: Long = 2024) => (senate: TIGERCache, house: TIGERCache, precincts: TIGERCache) with Effect(kind = "external") with Cost(tier = "expensive")
 }
 
 /** Processing facets for converting and filtering TIGER/Line shapefiles. */
@@ -94,10 +89,6 @@ namespace census.tiger.Processing {
     /** Converts a downloaded TIGER shapefile to GeoJSON format.
         Requires ogr2ogr (GDAL) or geopandas. */
     event facet ShapefileToGeoJSON(cache: TIGERCache) => (result: VotingDistrictResult) with Effect(kind = "io") with Cost(tier = "moderate")
-
-    /** Spatially joins voting districts with OSM administrative boundaries. */
-    event facet JoinWithOSMBoundaries(districts: VotingDistrictResult,
-        osm_boundaries_path: String) => (result: VotingDistrictResult) with Effect(kind = "pure") with Cost(tier = "cheap")
 
     /** Filters districts by a named attribute (e.g., district number or name). */
     event facet FilterDistricts(input_path: String,

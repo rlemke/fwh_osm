@@ -99,15 +99,9 @@ coordinate. Exposure is classified `_classify_exposure`: `high ≥ 35`, `medium
 
 | Facet / Workflow | Kind | Effect/Cost | Purpose |
 |---|---|---|---|
-| `osm.Amenities.ExtractAmenities(cache, category="all")` | event | external / expensive | Extract all amenities, optionally one category |
-| `Restaurants`/`Cafes`/`Bars`/`FastFood`/`FoodAndDrink` | event | external / expensive | Typed food-and-drink extractors |
-| `Supermarkets`/`ShoppingMalls`/`ConvenienceStores`/`AllShopping` | event | external / expensive | Typed shopping extractors |
-| `Banks`/`ATMs`/`PostOffices`/`FuelStations`/`EVCharging`/`Parking` | event | external / expensive | Typed service extractors |
-| `Hospitals`/`Pharmacies`/`Doctors`/`AllHealthcare` | event | external / expensive | Typed healthcare extractors |
-| `Schools`/`Universities`/`Libraries`/`AllEducation` | event | external / expensive | Typed education extractors |
-| `Cinemas`/`Theatres`/`Nightclubs`/`AllEntertainment` | event | external / expensive | Typed entertainment extractors |
+| `osm.Source.PBF.ExtractAmenities(cache, category="all")` | event | external / expensive | Extract amenities, optionally one category (`food`, `shopping`, `services`, `healthcare`, `education`, `entertainment`, `transport`). Also `osm.Source.PostGIS` / `Overture` / `OhsomePlanet` |
 | `AmenityStatistics(input_path)` | event | pure / cheap | Aggregate counts + name/hours coverage |
-| `FilterAmenitiesByCategory(input_path, category)` | event | pure / cheap | Subset a GeoJSON by category |
+| `FilterByCategory(input_path, category)` | event | pure / cheap | Subset a GeoJSON by category |
 | `SearchAmenities(input_path, name_pattern)` | event | pure / cheap | Regex-search features by name |
 | `osm.AirQuality.FetchAirQuality(bbox, parameter="pm25", radius_m=25000)` | event | external / moderate | OpenAQ readings in a bbox |
 | `CorrelateSchoolAirQuality(schools_path, air_quality_path, max_distance_km=10)` | event | pure / cheap | Nearest-sensor + exposure class per school |

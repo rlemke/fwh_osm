@@ -105,7 +105,7 @@ workflow AnalyzeRoadNetwork(region: String = "Liechtenstein")
     cache = osm.ops.CacheRegion(region = $.region)
 
     // Stage 2: Extract all roads
-    roads = osm.Roads.ExtractRoads(cache = cache.cache, road_class = "all")
+    roads = osm.Source.PBF.ExtractRoads(cache = cache.cache, road_class = "all")
 
     // Stage 3: Calculate statistics
     stats = osm.Roads.RoadStatistics(input_path = roads.result.output_path)
@@ -126,7 +126,7 @@ workflow HighSpeedRoads(region: String = "Liechtenstein")
     => (map_path: String, road_count: Long) andThen {
 
     cache = osm.ops.CacheRegion(region = $.region)
-    roads = osm.Roads.RoadsWithSpeedLimit(cache = cache.cache)
+    roads = osm.Source.PBF.ExtractRoads(cache = cache.cache, road_class = "all")
 
     // Filter to roads with speed > 80 km/h
     high_speed = osm.Roads.FilterBySpeedLimit(

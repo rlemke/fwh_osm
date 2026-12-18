@@ -73,10 +73,6 @@ namespace osm.viz {
         title: String
     }
 
-    /** Formats GeoJSON features as text or other output formats. */
-    event facet FormatGeoJSON(input_path: String, title: String = "Features",
-        format: String = "text") => (result: FormatResult) with Effect(kind = "io") with Cost(tier = "cheap")
-
     /** Render a point GeoJSON as an interactive **heat map** HTML page.
      *  `style = "kernel"` (default) embeds a MapLibre GL heatmap layer (smooth
      *  Gaussian density — ideal for sparse points like EV chargers); `weight_prop`

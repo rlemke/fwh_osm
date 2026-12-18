@@ -113,9 +113,9 @@ therefore declared in FFL as the capability surface but served at runtime **only
 through the **combined scanner** (`BoundaryPlugin` extracts admin+natural in the
 single `CombinedScan` pass) and the **source adapters** (`osm.Source.PBF` /
 `osm.Source.PostGIS` / `osm.Source.Overture`, which reuse the admin-level constants
-and the extraction logic). `test_boundaries.py` registers a mock
-`osm.Boundaries.CountryBoundaries` for its end-to-end test; `voting` tests use
-`AdminBoundary` similarly.
+and the extraction logic). `osm.Boundaries` now holds only the
+`BoundaryFeatures` schema; extraction is `osm.Source.*.ExtractBoundaries`
+(`boundary_type = "admin"`, `admin_level = 2/4/6/8`).
 
 ## Cache / output
 

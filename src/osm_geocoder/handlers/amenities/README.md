@@ -108,8 +108,8 @@ workflow FindRestaurants(region: String = "Liechtenstein")
     // Stage 1: Get cached region data
     cache = osm.ops.CacheRegion(region = $.region)
 
-    // Stage 2: Extract restaurants
-    restaurants = osm.Amenities.Restaurants(cache = cache.cache)
+    // Stage 2: Extract food-and-drink places (restaurants, cafes, bars, fast food)
+    restaurants = osm.Source.PBF.ExtractAmenities(cache = cache.cache, category = "food")
 
     // Stage 3: Visualize on map
     map = osm.viz.RenderMap(
@@ -132,7 +132,7 @@ workflow FindCoffeeShops(region: String = "Liechtenstein")
     => (result_path: String, count: Long) andThen {
 
     cache = osm.ops.CacheRegion(region = $.region)
-    cafes = osm.Amenities.Cafes(cache = cache.cache)
+    cafes = osm.Source.PBF.ExtractAmenities(cache = cache.cache, category = "food")
 
     // Search by name pattern (regex)
     starbucks = osm.Amenities.SearchAmenities(
