@@ -636,3 +636,43 @@ class TestCacheIdentity:
             got = vh._cache_dict_from_paths(["s3://b/missing.pmtiles"])
         # an empty path is a miss in cached_result, not a key that ignores content
         assert got == {"path": "", "size": 0}
+
+
+
+class TestDefaultMapPath:
+    """A rendered map lands where other hosts can read it."""
+
+    def test_remote_storage_puts_map_in_object_store(self, monkeypatch):
+        from osm_geocoder.handlers.visualization import map_renderer
+
+        monkeypatch.setattr(map_renderer, "resolve_output_dir", lambda c: "s3://afl-cache/osm-output/maps")
+        assert (
+            map_renderer._default_map_path("runs", "r1", filename="x.html")
+            == "s3://afl-cache/osm-output/maps/runs/r1/x.html"
+        )
+
+    def test_local_storage_keeps_local_maps_dir(self, monkeypatch, tmp_path):
+        from osm_geocoder.handlers.visualization import map_renderer
+
+        monkeypatch.setattr(map_renderer, "resolve_output_dir", lambda c: str(tmp_path / "osm" / c))
+        monkeypatch.setenv("FW_OUTPUT_BASE", str(tmp_path / "out"))
+        p = map_renderer._default_map_path(filename="x.html")
+        assert p == str(tmp_path / "out" / "maps" / "x.html")
+        assert (tmp_path / "out" / "maps").is_dir()
+
+    def test_html_render_writes_to_remote_default(self, monkeypatch, tmp_path):
+        """render_map_html hands the s3 default to the storage-aware saver."""
+        from osm_geocoder.handlers.visualization import map_renderer
+
+        if not map_renderer.HAS_FOLIUM:
+            pytest.skip("folium not installed")
+        gj = tmp_path / "pts.geojson"
+        gj.write_text(
+            '{"type":"FeatureCollection","features":[{"type":"Feature",'
+            '"properties":{"name":"a"},"geometry":{"type":"Point","coordinates":[9.5,47.1]}}]}'
+        )
+        saved = {}
+        monkeypatch.setattr(map_renderer, "resolve_output_dir", lambda c: "s3://bucket/maps")
+        monkeypatch.setattr(map_renderer, "_save_map_html", lambda m, p: saved.setdefault("p", p))
+        res = map_renderer.render_map_html(str(gj), title="t")
+        assert res.output_path == saved["p"] == "s3://bucket/maps/pts.html"

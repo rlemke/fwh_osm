@@ -26,6 +26,21 @@ from ..shared._output import (
 )
 
 
+def _default_map_path(*parts: str, filename: str) -> str:
+    """Default location for a rendered map.
+
+    Under the durable maps base when storage is remote (`s3://`, `hdfs://`), so
+    the map is readable from any host; under the local output dir otherwise.
+    Before 2026-12-18 single-map renders always went to the local dir, so on the
+    fleet a map existed only inside the container that rendered it (its
+    `map_path` was e.g. `/scratch/output/maps/x.html` on one host).
+    """
+    base = resolve_output_dir("maps")
+    if base.startswith(("s3://", "hdfs://")):
+        return posixpath.join(base.rstrip("/"), *parts, filename)
+    return os.path.join(resolve_local_output_dir("maps", *parts), filename)
+
+
 def _save_map_html(folium_map, output_path: str) -> None:
     """Save a folium map to ``output_path`` (storage-aware).
 
@@ -235,13 +250,10 @@ def render_map_html(
         # run_id is supplied, isolate the map under maps/runs/<run_id>/.
         from ..shared._output import _per_run_enabled
 
-        parts = ["maps"]
+        parts = []
         if run_id and _per_run_enabled():
             parts += ["runs", run_id]
-        output_path = os.path.join(
-            resolve_local_output_dir(*parts),
-            uri_stem(geojson_path_str) + ".html",
-        )
+        output_path = _default_map_path(*parts, filename=uri_stem(geojson_path_str) + ".html")
     output_path = str(output_path)
 
     if style is None:
@@ -365,10 +377,7 @@ def render_map_png(
     geojson_path_str = str(geojson_path)
     local_geojson = localize(geojson_path_str)
     if output_path is None:
-        output_path = os.path.join(
-            resolve_local_output_dir("maps"),
-            uri_stem(geojson_path_str) + ".png",
-        )
+        output_path = _default_map_path(filename=uri_stem(geojson_path_str) + ".png")
     output_path = str(output_path)
 
     if style is None:
@@ -406,7 +415,15 @@ def render_map_png(
 
     # Save
     plt.tight_layout()
-    plt.savefig(output_path, dpi=dpi, bbox_inches="tight", pad_inches=0.1)
+    if output_path.startswith(("s3://", "hdfs://")):
+        import tempfile
+
+        fd, tmp_png = tempfile.mkstemp(suffix=".png", dir=get_temp_dir())
+        os.close(fd)
+        plt.savefig(tmp_png, dpi=dpi, bbox_inches="tight", pad_inches=0.1)
+        finalize_output_file(tmp_png, output_path)
+    else:
+        plt.savefig(output_path, dpi=dpi, bbox_inches="tight", pad_inches=0.1)
     plt.close(fig)
 
     return MapResult(
@@ -493,10 +510,7 @@ def render_layers(
 
     # Determine output path
     if output_path is None:
-        output_path = os.path.join(
-            resolve_local_output_dir("maps"),
-            uri_stem(str(layer_paths[0])) + "_layers.html",
-        )
+        output_path = _default_map_path(filename=uri_stem(str(layer_paths[0])) + "_layers.html")
     output_path = str(output_path)
 
     # Load all GeoJSON files and calculate combined bounds
