@@ -195,6 +195,8 @@ namespace osm.planet {
     // south-america were left a day behind. Scoped to exactly `regions`; the
     // publisher also refuses to replace newer published data with older.
     // Example inputs: {"regions": [{"key": "russia", "poly": ""}]}
+    /** Re-publishes the OSM extracts of chosen regions from the served planet
+        tree to the object-store bucket, without cutting them again. */
     workflow PublishRegions(
         regions: [Region],
         bucket: String = "osm-extracts"
@@ -208,6 +210,8 @@ namespace osm.planet {
     // 8-region cut reached 19.7 GB and the kernel killed four runner processes
     // before it. Here it runs where the tree is (dataset floor) and only when
     // the memory is FREE (memory floor; claims compare against live memory).
+    /** Publishes the OpenStreetMap replication change diffs of every
+        self-hosted region for the last `days` days (the nightly update). */
     workflow PublishReplicationDiffs(days: Long = 4) => (to_sequence: Long, regions: Long) andThen {
         pub = osm.planet.PublishReplication(days = $.days) with Requires(dataset_planet_gb = 80, memory_gb = 6)
         yield PublishReplicationDiffs(to_sequence = pub.to_sequence, regions = pub.regions)
@@ -224,6 +228,8 @@ namespace osm.planet {
     // times in 30 minutes. As a workflow its steps carry the same placement
     // (Requires(dataset_planet_gb)), retries and cancellation as everything
     // else, and they are visible on the dashboard.
+    /** Updates the OSM planet file, cuts the continent extracts from it again
+        and publishes them to the object-store bucket. */
     workflow RefreshContinents(
         bucket: String = "osm-extracts",
         strategy: String = "complete_ways",
