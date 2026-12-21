@@ -52,8 +52,9 @@ def _slots_collection():
         return None
     if _client is None:
         import pymongo
+        from facetwork.mongo_auth import with_credentials
 
-        _client = pymongo.MongoClient(url, serverSelectionTimeoutMS=3000)
+        _client = pymongo.MongoClient(with_credentials(url), serverSelectionTimeoutMS=3000)
     return _client[os.environ.get("FW_MONGODB_DATABASE", "facetwork")][SLOTS]
 
 

@@ -129,7 +129,9 @@ def _resolve_collection():
             return None
         try:
             db_name = os.environ.get("FW_MONGODB_DB") or "facetwork"
-            client = MongoClient(url, serverSelectionTimeoutMS=5000)
+            from facetwork.mongo_auth import with_credentials
+
+            client = MongoClient(with_credentials(url), serverSelectionTimeoutMS=5000)
             coll = client[db_name][COLLECTION]
         except Exception as exc:
             logger.warning("Download gate disabled: Mongo connect failed (%s).", exc)

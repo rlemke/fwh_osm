@@ -34,7 +34,9 @@ except Exception:
     pass
 task_uuid, mongo_uri, db_name, interval_s = sys.argv[1], sys.argv[2], sys.argv[3], float(sys.argv[4])
 import pymongo
-client = pymongo.MongoClient(mongo_uri, serverSelectionTimeoutMS=5000)
+from facetwork.mongo_auth import with_credentials
+
+client = pymongo.MongoClient(with_credentials(mongo_uri), serverSelectionTimeoutMS=5000)
 db = client[db_name]
 while True:
     try:

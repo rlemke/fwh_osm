@@ -30,7 +30,9 @@ def get_mongo_db() -> Database:
     """Connect to MongoDB for OSM feature storage."""
     url = os.environ.get("FW_MONGODB_URL", "mongodb://afl-mongodb:27017")
     db_name = os.environ.get("FW_EXAMPLES_DATABASE", "facetwork_examples")
-    return MongoClient(url)[db_name]
+    from facetwork.mongo_auth import with_credentials
+
+    return MongoClient(with_credentials(url))[db_name]
 
 
 def ensure_indexes(coll: Collection) -> None:
