@@ -50,7 +50,9 @@ public final class RouteAgent {
             s3.close();
         }));
 
-        System.out.println("[gh-router] starting: mongo=" + mongo + " db=" + database
+        // the URL carries the fleet's credentials: never print the password
+        String shown = mongo == null ? null : mongo.replaceAll("(mongodb(\\+srv)?://[^:/@]+):[^@]*@", "$1:***@");
+        System.out.println("[gh-router] starting: mongo=" + shown + " db=" + database
                 + " task_list=" + taskList + " server=" + serverName
                 + " handlers=" + poller.registeredHandlers());
         poller.start();  // blocks
